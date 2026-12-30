@@ -32,14 +32,33 @@ Le choix a été fait pour un compte **Exness Standard Cent** (1 lot = 1 000 uni
 
 ## Démarrage rapide
 
-Prérequis : **Python 3.10+** (testé avec Python 3.14). **Tesseract est optionnel** : sans lui, la lecture de l’axe des prix est estimée (les bougies restent analysées) et un avertissement s’affiche.
+Prérequis : **Python 3.10+** (testé avec Python 3.14) et une connexion Internet **au tout premier lancement** pour installer les dépendances. **Tesseract est optionnel** : sans lui, la lecture de l’axe des prix est estimée (les bougies restent analysées) et un avertissement s’affiche.
+
+### Garuda Linux (Dragonized) + FireDragon
+
+```bash
+cd sillage          # ou sillage-main après téléchargement d'un ZIP GitHub
+chmod +x run.sh
+./run.sh
+```
+
+`run.sh` crée automatiquement un environnement isolé `.venv`, installe les dépendances la première fois, puis lance SILLAGE et ouvre **http://127.0.0.1:8080** dans ton navigateur par défaut (FireDragon s’il est configuré comme navigateur par défaut). Rien n’est installé dans le système : tout reste dans le dossier du projet et dans `~/.local/share/sillage`.
+
+- Si le script n’est pas exécutable après extraction d’un ZIP : `bash run.sh`.
+- Si le navigateur ne s’ouvre pas tout seul, ouvre l’adresse affichée dans le terminal (`http://127.0.0.1:8080`) dans FireDragon.
+- Si Python manque : `sudo pacman -S python` (Garuda/Arch).
+- FireDragon est un Firefox durci : SILLAGE ne charge **aucune ressource externe** (polices, scripts, images et styles sont servis par l’application), donc aucune exception de pistage n’est nécessaire. Si FireDragon demande l’autorisation d’accéder au réseau local, accepte.
+- Port déjà occupé ou différent : `./run.sh --port 8081`. Sans ouvrir de navigateur : `./run.sh --no-browser`.
+- Sous Garuda/Linux, le **mode papier** et le **pont MT5 simulé** (`--simulate`) fonctionnent ; le pont MT5 réel (paquet `MetaTrader5`) nécessite Windows.
+
+### Installation manuelle (tous systèmes)
 
 ```bash
 # Linux / macOS
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 -m sillage            # ouvre http://127.0.0.1:7891
+python3 -m sillage            # ouvre http://127.0.0.1:8080
 ```
 
 ```powershell
@@ -53,13 +72,29 @@ python -m sillage
 Options utiles :
 
 ```bash
-python3 -m sillage --no-browser --port 7891
-./run.sh --no-browser            # charge aussi un fichier .env s'il existe
-SILLAGE_OFFLINE=1 python3 -m sillage --no-browser   # aucun appel réseau (données embarquées)
+./run.sh --no-browser                  # charge aussi un fichier .env s'il existe
+./run.sh --lan                         # accès téléphone sur le même Wi-Fi (voir ci-dessous)
+./run.sh --port 8081                   # autre port
+SILLAGE_OFFLINE=1 ./run.sh --no-browser   # aucun appel réseau (données embarquées)
+python3 -m sillage --no-browser --port 8080   # sans run.sh (dépendances déjà installées)
 ```
 
-Installation de Tesseract (recommandée pour lire les prix de l’axe) :
+### Utiliser SILLAGE depuis ton téléphone (même Wi-Fi)
 
+```bash
+./run.sh --lan
+```
+
+SILLAGE affiche alors une adresse du type **`http://192.168.1.25:8080`**. Ouvre cette adresse dans le navigateur du téléphone connecté au même Wi-Fi/box que le PC. Le PC doit rester allumé et SILLAGE lancé.
+
+- Si le port est bloqué par le pare-feu du PC : `sudo ufw allow 8080/tcp` (ufw) ou `sudo firewall-cmd --add-port=8080/tcp` (firewalld ; ajoute `--permanent` pour conserver la règle).
+- **Aucune authentification** : `--lan` expose SILLAGE à tous les appareils du réseau. Reste sur un Wi-Fi privé de confiance, utilise le mode papier/démo depuis le téléphone, et arrête SILLAGE (`Ctrl+C`) après usage.
+- Si la page ne s’ouvre pas : vérifie que le téléphone n’est pas en 4G ou sur un Wi-Fi invité, que le routeur n’isole pas les appareils (AP isolation), et que le port 8080 est autorisé.
+- L’accès à distance hors de chez toi (4G, autre réseau) n’est pas prévu : SILLAGE est une application locale.
+
+### Tesseract (optionnel, pour lire les prix de l’axe)
+
+- **Garuda / Arch** : `sudo pacman -S tesseract tesseract-data-eng`
 - **Debian / Ubuntu** : `sudo apt install tesseract-ocr`
 - **macOS** : `brew install tesseract`
 - **Windows** : installeur Tesseract (UB Mannheim) puis vérifie que `tesseract` est dans le `PATH`.
@@ -123,13 +158,13 @@ Guide complet (Windows, MetaTrader5, sécurité, dépannage) : [`docs/EXNESS_EXE
 - **Pas de contournement d’âge ni de KYC.** À 17 ans : compte papier et compte **démo** Exness. Un compte réel ne s’ouvre qu’à la majorité et après vérification KYC Exness.
 - **Pas de multi-actifs.** La stratégie est calibrée pour EUR/USD H1 ; une autre paire ou unité de temps déclenche un avertissement.
 - **Pas de gestion automatique du break-even ni du trailing en réel.** Le backtest les applique ; en réel, l’ordre MT5 porte le SL et le TP initiaux, à toi de les ajuster dans MT5 si tu suis la gestion complète.
-- **Pas d’écoute réseau par défaut.** SILLAGE et le pont écoutent sur `127.0.0.1` ; `--allow-remote` existe mais est déconseillé (aucune authentification sur SILLAGE).
+- **Pas d’écoute réseau par défaut.** SILLAGE et le pont écoutent sur `127.0.0.1` ; `--lan` (ou `--allow-remote`) ouvre explicitement l’accès au réseau local, sans authentification — à réserver à un Wi-Fi privé et au mode papier/démo.
 
 ---
 
 ## Sécurité et données locales
 
-- Interface et API liées à `127.0.0.1` par défaut ; en-têtes CSP stricte (`script-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`.
+- Interface et API liées à `127.0.0.1` par défaut ; `--lan` est le seul moyen simple d’ouvrir l’accès au téléphone (réseau local uniquement, sans mot de passe). En-têtes CSP stricte (`script-src 'self'`, aucune ressource externe), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`.
 - État local dans `SILLAGE_DATA_DIR` (défaut `~/.local/share/sillage`), fichiers `state.json` en permissions `0600`, captures limitées aux 50 dernières, noms aléatoires et protection contre la traversée de répertoire.
 - Le jeton du pont n’est **jamais** renvoyé par l’API de configuration (seulement `token_set: true/false`) ; il est stocké localement dans `state.json` et transmis au pont via l’en-tête `X-Sillage-Token`.
 - Le pont refuse les requêtes sans jeton et les corps trop volumineux ; il n’écoute que sur `127.0.0.1` sauf `--allow-remote`, et SILLAGE refuse toute URL de pont non locale.
@@ -157,7 +192,7 @@ sillage/
 │   ├── mt5_bridge.py        # Pont HTTP local MT5 + broker simulé
 │   └── README.md            # API du pont, installation, tests
 ├── tools/make_demo_chart.py # Régénère la capture de démo
-├── tests/                   # Suite pytest (93 tests)
+├── tests/                   # Suite pytest (99 tests)
 ├── docs/
 │   ├── STRATEGY.md          # Règles exactes de la stratégie
 │   ├── RESEARCH.md          # Backtest, robustesse, variantes, limites
@@ -165,7 +200,7 @@ sillage/
 ├── CAHIER_DES_CHARGES.md    # Spécification complète et direction artistique
 ├── requirements.txt         # Dépendances d’exécution épinglées
 ├── requirements-dev.txt     # + pytest
-├── run.sh                   # Lancement (charge .env si présent)
+├── run.sh                   # Lancement : crée .venv, installe les deps, charge .env
 ├── .env.example             # Variables d’environnement documentées
 └── LICENSE                  # MIT
 ```
@@ -179,7 +214,7 @@ pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
-La suite comporte **93 tests** (environ 1 min 30, Tesseract peut allonger le premier passage) : stratégie, risk gate, backtest et variantes de référence, lecture de capture, API/statiques/sécurité, exécution papier et réelle simulée, pont MT5 simulé (authentification, validation, ordres, clôture). Les tests forcent `SILLAGE_OFFLINE=1` et un dossier de données temporaire isolé.
+La suite comporte **99 tests** (environ 1 min 30, Tesseract peut allonger le premier passage) : CLI et accès réseau local, stratégie, risk gate, backtest et variantes de référence, lecture de capture, API/statiques/sécurité, exécution papier et réelle simulée, pont MT5 simulé (authentification, validation, ordres, clôture). Les tests forcent `SILLAGE_OFFLINE=1` et un dossier de données temporaire isolé.
 
 ---
 

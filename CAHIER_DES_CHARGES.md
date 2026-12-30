@@ -102,7 +102,7 @@ Les ordres manuels restent possibles : le plan et le ticket copiable donnent tou
 | Protéger le compte | Refus si lot minimum trop risqué, hors session en réel, spread excessif, pip value non Standard Cent, prix trop loin du plan, position déjà ouverte, limites journalières atteintes |
 | Rester local et sûr | Écoute `127.0.0.1`, CSP stricte, état `0600`, jeton jamais exposé par l’API |
 | Être compréhensible | Interface en français, FAQ intégrée, messages d’erreur actionnables |
-| Être vérifiable | 93 tests automatisés verts + validation du parcours frontend |
+| Être vérifiable | 99 tests automatisés verts + validation du parcours frontend |
 
 ---
 
@@ -275,7 +275,7 @@ Capture TradingView
 
 | Module | Responsabilité |
 |---|---|
-| `sillage/__main__.py` | CLI `python3 -m sillage` : hôte/port, ouverture navigateur, garde loopback |
+| `sillage/__main__.py` | CLI `python3 -m sillage` : hôte/port, `--lan` (accès téléphone), ouverture navigateur, garde loopback |
 | `sillage/app.py` | Application FastAPI, routes API/statiques, en-têtes de sécurité, CSP, validation |
 | `sillage/strategy.py` | Indicateurs, signaux, session, taille de position, risk gate, construction de plan |
 | `sillage/backtest.py` | Simulation barre par barre, statistiques, sensibilité, Monte Carlo |
@@ -333,7 +333,7 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 
 ### 8.6 Sécurité
 
-- Écoute loopback par défaut pour SILLAGE et le pont ; `--allow-remote` explicite et déconseillé.
+- Écoute loopback par défaut pour SILLAGE et le pont ; `--lan` (SILLAGE, accès téléphone sur Wi-Fi privé, sans authentification) et `--allow-remote` explicites et déconseillés hors réseau maîtrisé.
 - CSP `default-src 'self'; script-src 'self'` : aucun script inline, délégation d’événements via `data-action`.
 - Jeton du pont : comparaison à temps constant (`hmac.compare_digest`), jamais renvoyé par l’API, corps des requêtes non autorisées vidé pour préserver les connexions keep-alive.
 - Validation stricte des entrées : URL de pont limitée à `http://127.0.0.1`/`localhost`, jeton sans caractères de contrôle (256 max), symbole `^[A-Za-z0-9._#-]{2,32}$` en préservant la casse, images vérifiées (format, taille, dimensions), noms de captures contrôlés.
@@ -356,7 +356,7 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 
 ## 10. Tests et validation
 
-### 10.1 Suite automatisée (93 tests)
+### 10.1 Suite automatisée (99 tests)
 
 | Fichier | Couverture |
 |---|---|
@@ -367,7 +367,7 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 | `tests/test_execution.py` | Parcours papier complet (exécution, clôture, journal, reset), double exécution, résolution immédiate SL/TP, hors session, limites journalières, plans non exécutables ; mode réel : confirmation, session, prix, pip value, pont injoignable, exécution/clôture via pont simulé, casse du symbole, soldes ; validations des réglages ; parcours API papier et réel |
 | `tests/test_bridge.py` | Authentification (en-tête et Bearer), `/health`, `/account`, `/quote`, `/positions`, ordre/position/clôture, validation des volumes et stops, JSON invalide, 404, exigence du paquet MetaTrader5 |
 
-**Résultat de référence : `93 passed`** en environ 90 secondes (Tesseract inclus).
+**Résultat de référence : `99 passed`** en environ 90 secondes (Tesseract inclus).
 
 ### 10.2 Validation de l’interface
 
@@ -404,18 +404,15 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 - Code applicatif complet (`sillage/`), pont MT5 (`bridge/`), capture de démo (`tools/make_demo_chart.py`), tests (`tests/`).
 - Documentation : ce cahier des charges, README, `docs/STRATEGY.md`, `docs/RESEARCH.md`, `docs/EXNESS_EXECUTION.md`, `bridge/README.md`.
 - Fichiers de dépôt : `requirements.txt`, `requirements-dev.txt`, `.gitignore`, `.env.example`, `run.sh`, `LICENSE` MIT.
-- Lancement : `python3 -m sillage` (défaut `127.0.0.1:7891`).
+- Lancement : `./run.sh` (crée `.venv`, installe les dépendances, puis `python3 -m sillage` sur `127.0.0.1:8080`) ; `--lan` pour l’accès téléphone sur le même Wi-Fi.
 - Pont de test : `python3 bridge/mt5_bridge.py --simulate --token dev-token --port 8787`.
 
-### Mise en ligne GitHub (à exécuter par l’utilisateur)
+### Mise en ligne GitHub
 
-Le dépôt n’est pas authentifié dans l’environnement de développement. Une fois `gh` connecté (`gh auth login`) :
+Le dépôt local est déjà initialisé sur `main` avec le commit de SILLAGE 1.0. Seule l’authentification GitHub manque dans l’environnement de développement. Une fois `gh` connecté (`gh auth login`) :
 
 ```bash
 cd sillage
-git init -b main
-git add .
-git commit -m "SILLAGE 1.0 — Trading Desk EUR/USD H1 (papier + pont MT5)"
 gh repo create sillage --private --source=. --remote=origin --push
 ```
 

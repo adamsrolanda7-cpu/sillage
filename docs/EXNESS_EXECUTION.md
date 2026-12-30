@@ -86,7 +86,7 @@ python bridge\mt5_bridge.py --symbol EURUSDm --port 8787 --token "un-jeton-long-
 
 ## 4. Configurer SILLAGE
 
-1. Lance SILLAGE : `python3 -m sillage` (ou `python -m sillage` sous Windows, `./run.sh` sous Linux/macOS) puis ouvre `http://127.0.0.1:7891`.
+1. Lance SILLAGE : `python3 -m sillage` (ou `python -m sillage` sous Windows, `./run.sh` sous Linux/macOS) puis ouvre `http://127.0.0.1:8080`.
 2. Va dans **Exécution** (ou **Réglages**) et renseigne :
    - **URL du pont** : `http://127.0.0.1:8787` (ou `http://localhost:8787`) ;
    - **Jeton** : `dev-token` en simulation, ou le jeton affiché par le pont réel ;
@@ -102,20 +102,20 @@ python bridge\mt5_bridge.py --symbol EURUSDm --port 8787 --token "un-jeton-long-
 
 ```bash
 # Configurer le pont (la casse du symbole est préservée)
-curl -s -X PUT http://127.0.0.1:7891/api/execution/settings \
+curl -s -X PUT http://127.0.0.1:8080/api/execution/settings \
   -H 'Content-Type: application/json' \
   -d '{"mode":"live","bridge_url":"http://127.0.0.1:8787","bridge_token":"dev-token","symbol":"EURUSDm"}'
 
 # Tester le pont
-curl -s -X POST http://127.0.0.1:7891/api/execution/test
+curl -s -X POST http://127.0.0.1:8080/api/execution/test
 
 # Exécuter un plan (remplace plan_... par l'identifiant affiché par l'analyse)
-curl -s -X POST http://127.0.0.1:7891/api/execute \
+curl -s -X POST http://127.0.0.1:8080/api/execute \
   -H 'Content-Type: application/json' \
   -d '{"plan_id":"plan_...","confirm":true,"phrase":"EXECUTER"}'
 
 # Clôturer une position
-curl -s -X POST http://127.0.0.1:7891/api/positions/L-100001/close
+curl -s -X POST http://127.0.0.1:8080/api/positions/L-100001/close
 ```
 
 ---
@@ -240,7 +240,7 @@ pip install MetaTrader5
 python bridge\mt5_bridge.py --symbol EURUSDm --token "<jeton>" --port 8787
 
 # SILLAGE
-python3 -m sillage --no-browser --port 7891
+python3 -m sillage --no-browser --port 8080
 
 # Vérifier le pont
 curl -s http://127.0.0.1:8787/health -H "X-Sillage-Token: dev-token"

@@ -169,8 +169,8 @@ Toutes les variantes sont exécutées sur les mêmes données, avec arrondi de l
 # Suite de tests, dont les assertions numériques de référence
 python3 -m pytest tests/test_backtest.py -q
 
-# Via l'API locale (SILLAGE lancé sur le port 7891)
-curl -s -X POST http://127.0.0.1:7891/api/backtest \
+# Via l'API locale (SILLAGE lancé sur le port 8080)
+curl -s -X POST http://127.0.0.1:8080/api/backtest \
   -H 'Content-Type: application/json' -d '{}' | python3 -m json.tool | head -40
 
 # Ou dans l'interface : onglet Backtest → « Lancer le backtest »
