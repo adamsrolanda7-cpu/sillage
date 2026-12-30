@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06090f">
+  <title>SILLAGE — Trading Desk · EUR/USD</title>
+  <meta name="description" content="SILLAGE — poste de trading local : lit une capture TradingView, applique une stratégie EUR/USD H1 déterministe, backteste et encadre l'exécution en simulation ou via pont MT5.">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="stylesheet" href="/static/fonts.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale"></aside>
+    <div class="workspace">
+      <header class="topbar" id="topbar"></header>
+      <main id="main" class="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div id="modal-root" class="modal-root" hidden></div>
+  <noscript>
+    <div style="padding:2rem;color:#f5f0e6;background:#06090f;font-family:sans-serif">
+      SILLAGE a besoin de JavaScript pour fonctionner. Active-le puis recharge la page.
+    </div>
+  </noscript>
+  <script src="/static/js/core.js" defer></script>
+  <script src="/static/js/charts.js" defer></script>
+  <script src="/static/js/views.js" defer></script>
+  <script src="/static/js/views-exec.js" defer></script>
+  <script src="/static/js/actions.js" defer></script>
+</body>
+</html>

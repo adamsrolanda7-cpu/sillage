@@ -1,0 +1,218 @@
+# SILLAGE — Trading Desk
+
+**EUR/USD · H1 · Exness Standard Cent · capital 20 $**
+
+SILLAGE est un poste de trading local et pédagogique : tu colles ou déposes une capture TradingView, l’application lit le graphique, applique une stratégie **déterministe** (aucun machine learning), affiche un plan complet — entrée, stop loss, take profit, lot, risque en dollars —, le passe au risk gate, puis permet de le **backtester** et de l’**exécuter en simulation papier** ou, si tu le décides, via un **pont local MetaTrader 5** vers ton compte Exness.
+
+Tout reste sur ta machine : l’interface écoute uniquement sur `127.0.0.1`, l’état et les captures sont stockés localement, et aucune clé API Exness n’est nécessaire.
+
+---
+
+## Ce que fait SILLAGE
+
+| Étape | Ce qui se passe |
+|---|---|
+| **Lire** | Upload ou collage d’une capture TradingView (PNG, JPEG, WebP, 8 Mo max). OCR optionnel de l’axe des prix (Tesseract), extraction des bougies, calcul EMA 50/200, RSI 14, ATR 14. Sans Tesseract, une échelle estimée reste possible en saisissant le prix courant et l’amplitude. |
+| **Décider** | Un seul moteur de stratégie partagé par l’analyse, le backtest et le risk gate : tendance H1 + régime D1 + repli RSI puis retournement, SL 1,5 × ATR borné 8–38 pips, TP 2R. |
+| **Encadrer** | Plan chiffré + **13 contrôles de risk gate** (géométrie, R:R, taille de lot, risque ≤ 1 %, marge, spread, session, position unique, limites journalières, qualité du setup) et 7 contrôles de confluence. |
+| **Backtester** | Backtest déterministe sur l’historique H1/D1 embarqué (2024–2026), sensibilité au spread et Monte Carlo (2 000 tirages). |
+| **Exécuter** | Simulation papier par défaut ; mode réel uniquement via le pont local MT5 avec confirmation forte (`EXECUTER`) et contrôles supplémentaires. |
+| **Journaliser** | Analyses, positions ouvertes, trades clôturés, courbe d’équité, événements ; réinitialisation du papier sans effacer le journal réel. |
+
+---
+
+## Choisir EUR/USD plutôt que XAU/USD (capital 20 $)
+
+Le choix a été fait pour un compte **Exness Standard Cent** (1 lot = 1 000 unités, pas de 0,01, pip ≈ 0,10 $/lot, levier 1:500) :
+
+- **EUR/USD (`EURUSDm`)** : avec 1 % de risque sur 20 $ (0,20 $), un stop de 17 pips donne **0,11 lot** pour environ **0,19 $** de risque et **0,24 $** de marge. Le lot minimal reste exploitable et le spread (~1,2 pip) pèse peu face à un stop de 15–30 pips.
+- **XAU/USD écarté** : la volatilité de l’or et le spread élargi imposent des stops de plusieurs dollars ; même à 0,01 lot, le risque dépasse largement 1 % de 20 $, et la marge/spread deviennent disproportionnés. Sur ce capital, le premier pas est de survivre, pas de chercher le levier.
+
+---
+
+## Démarrage rapide
+
+Prérequis : **Python 3.10+** (testé avec Python 3.14). **Tesseract est optionnel** : sans lui, la lecture de l’axe des prix est estimée (les bougies restent analysées) et un avertissement s’affiche.
+
+```bash
+# Linux / macOS
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 -m sillage            # ouvre http://127.0.0.1:7891
+```
+
+```powershell
+# Windows PowerShell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m sillage
+```
+
+Options utiles :
+
+```bash
+python3 -m sillage --no-browser --port 7891
+./run.sh --no-browser            # charge aussi un fichier .env s'il existe
+SILLAGE_OFFLINE=1 python3 -m sillage --no-browser   # aucun appel réseau (données embarquées)
+```
+
+Installation de Tesseract (recommandée pour lire les prix de l’axe) :
+
+- **Debian / Ubuntu** : `sudo apt install tesseract-ocr`
+- **macOS** : `brew install tesseract`
+- **Windows** : installeur Tesseract (UB Mannheim) puis vérifie que `tesseract` est dans le `PATH`.
+
+---
+
+## Les cinq espaces
+
+| Onglet | Rôle |
+|---|---|
+| **Analyser** | Démo intégrée (capture + plan de référence) ou capture personnelle (upload / collage). Affiche le plan, les niveaux tracés sur la capture, la confluence, le risk gate dépliable, le rationale et le ticket à copier. |
+| **Backtest** | Lance le backtest de référence, ajuste le spread, affiche statistiques, courbe d’équité, trades, sensibilité et Monte Carlo. |
+| **Exécution** | Compte papier (solde, équité, positions, limites du jour), configuration du pont MT5 (URL locale, jeton, symbole `EURUSDm`), test du pont, mode papier ou réel, exécution et clôture. |
+| **Journal** | Historique des trades (filtres), positions ouvertes, analyses, courbe d’équité et événements. |
+| **Réglages** | Paramètres actifs de la stratégie, FAQ (« le programme apprend-il ? », « plateforme ou stratégie d’abord ? »), limites et cadre de sécurité. |
+
+---
+
+## Backtest de référence
+
+Données H1/D1 embarquées (EUR/USD, Yahoo Finance), spread 1,2 pip + slippage 0,2 pip par trade, arrondi au pas de lot Standard Cent :
+
+| Indicateur | Valeur |
+|---|---|
+| Période | 2024-03-05 → 2026-12-21 |
+| Capital | 20,00 $ → **21,76 $** (+8,78 %) |
+| Trades | 74 (0,51 / semaine), 0 signal ignoré |
+| Taux de réussite | 41,9 % |
+| Profit factor | 1,22 |
+| R moyen | 0,115 R · espérance 0,0237 $ / trade |
+| Drawdown max | 13,88 % (3,00 $) · 8 pertes consécutives |
+| Sans arrondi de lot (à 3 300 $) | 3 569,62 $ (+8,17 %), PF 1,19, DD 14,76 % |
+| Monte Carlo (2 000 tirages) | P(profit) 74,7 % · médiane +8,0 % · p5 −11,0 % · p95 +30,3 % · DD médian 8,8 % · ruine 0 % |
+| Sensibilité spread (0,8 / 1,2 / 1,8 pip) | +10,6 % (PF 1,27) / +8,78 % (PF 1,22) / +5,55 % (PF 1,13) |
+
+Détails, définitions et variantes testées : [`docs/RESEARCH.md`](docs/RESEARCH.md) et [`docs/STRATEGY.md`](docs/STRATEGY.md).
+
+---
+
+## Exécution : simulation papier et pont MT5
+
+**Mode papier (par défaut, recommandé à 17 ans).** Le risk gate complet s’applique (hors session = avertissement, pas un blocage), la position est ouverte au prix du plan, et le cours courant est vérifié immédiatement : si le SL ou le TP est déjà dépassé, la position est résolue tout de suite.
+
+**Mode réel.** Exness ne propose pas de clé API retail simple pour MT5 : SILLAGE passe par un **pont local** (`bridge/mt5_bridge.py`) qui s’exécute sur la machine Windows où le terminal Exness MT5 est ouvert.
+
+```bash
+# Tester tout le parcours « réel » sans MT5 (Linux, macOS ou Windows)
+python3 bridge/mt5_bridge.py --simulate --token dev-token --port 8787
+```
+
+Puis dans SILLAGE → **Exécution** : URL `http://127.0.0.1:8787`, jeton `dev-token`, symbole `EURUSDm` (la casse compte), **Tester le pont**, mode **réel**. En réel, l’ordre n’est envoyé qu’avec la case cochée **et** le mot `EXECUTER`, hors horaires interdits, avec 13/13 contrôles au vert, un pont joignable et MT5 connecté, une valeur de pip cohérente avec le Standard Cent (≈ 0,10 $/pip/lot) et un prix proche du plan (écart ≤ 50 % de la distance de stop).
+
+Guide complet (Windows, MetaTrader5, sécurité, dépannage) : [`docs/EXNESS_EXECUTION.md`](docs/EXNESS_EXECUTION.md) et [`bridge/README.md`](bridge/README.md).
+
+---
+
+## Ce que SILLAGE ne fait pas
+
+- **Aucun machine learning, aucun apprentissage automatique.** La stratégie est un ensemble de règles fixes et lisibles. Le backtest **vérifie** ces règles, il ne les entraîne pas ; l’application ne modifie aucune règle après un trade.
+- **Pas un conseil en investissement.** Aucun gain n’est garanti ; le trading à effet de levier peut effacer un capital.
+- **Pas de contournement d’âge ni de KYC.** À 17 ans : compte papier et compte **démo** Exness. Un compte réel ne s’ouvre qu’à la majorité et après vérification KYC Exness.
+- **Pas de multi-actifs.** La stratégie est calibrée pour EUR/USD H1 ; une autre paire ou unité de temps déclenche un avertissement.
+- **Pas de gestion automatique du break-even ni du trailing en réel.** Le backtest les applique ; en réel, l’ordre MT5 porte le SL et le TP initiaux, à toi de les ajuster dans MT5 si tu suis la gestion complète.
+- **Pas d’écoute réseau par défaut.** SILLAGE et le pont écoutent sur `127.0.0.1` ; `--allow-remote` existe mais est déconseillé (aucune authentification sur SILLAGE).
+
+---
+
+## Sécurité et données locales
+
+- Interface et API liées à `127.0.0.1` par défaut ; en-têtes CSP stricte (`script-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`.
+- État local dans `SILLAGE_DATA_DIR` (défaut `~/.local/share/sillage`), fichiers `state.json` en permissions `0600`, captures limitées aux 50 dernières, noms aléatoires et protection contre la traversée de répertoire.
+- Le jeton du pont n’est **jamais** renvoyé par l’API de configuration (seulement `token_set: true/false`) ; il est stocké localement dans `state.json` et transmis au pont via l’en-tête `X-Sillage-Token`.
+- Le pont refuse les requêtes sans jeton et les corps trop volumineux ; il n’écoute que sur `127.0.0.1` sauf `--allow-remote`, et SILLAGE refuse toute URL de pont non locale.
+- Aucune donnée n’est envoyée à un service tiers, hors requêtes publiques Yahoo Finance pour les cours H1/D1 quand elles sont disponibles (repli automatique sur l’historique embarqué).
+
+---
+
+## Structure du dépôt
+
+```text
+sillage/
+├── sillage/                 # Application Python (FastAPI + moteur)
+│   ├── __main__.py          # Lancement local : python3 -m sillage
+│   ├── app.py               # API JSON, statiques, sécurité (CSP, en-têtes)
+│   ├── strategy.py          # Moteur déterministe unique + risk gate
+│   ├── backtest.py          # Backtest, sensibilité, Monte Carlo
+│   ├── chart_vision.py      # OCR axe des prix + extraction des bougies
+│   ├── analysis.py          # Orchestration capture → plan
+│   ├── execution.py         # Papier, pont MT5, journal, réglages
+│   ├── market_data.py       # Yahoo Finance + repli embarqué
+│   ├── storage.py           # État local, captures, permissions
+│   ├── data/                # Historique H1/D1 embarqué (EUR/USD)
+│   └── static/              # Interface (HTML, CSS, JS, polices, images)
+├── bridge/
+│   ├── mt5_bridge.py        # Pont HTTP local MT5 + broker simulé
+│   └── README.md            # API du pont, installation, tests
+├── tools/make_demo_chart.py # Régénère la capture de démo
+├── tests/                   # Suite pytest (93 tests)
+├── docs/
+│   ├── STRATEGY.md          # Règles exactes de la stratégie
+│   ├── RESEARCH.md          # Backtest, robustesse, variantes, limites
+│   └── EXNESS_EXECUTION.md  # Compte Exness, pont MT5, sécurité, dépannage
+├── CAHIER_DES_CHARGES.md    # Spécification complète et direction artistique
+├── requirements.txt         # Dépendances d’exécution épinglées
+├── requirements-dev.txt     # + pytest
+├── run.sh                   # Lancement (charge .env si présent)
+├── .env.example             # Variables d’environnement documentées
+└── LICENSE                  # MIT
+```
+
+---
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python3 -m pytest -q
+```
+
+La suite comporte **93 tests** (environ 1 min 30, Tesseract peut allonger le premier passage) : stratégie, risk gate, backtest et variantes de référence, lecture de capture, API/statiques/sécurité, exécution papier et réelle simulée, pont MT5 simulé (authentification, validation, ordres, clôture). Les tests forcent `SILLAGE_OFFLINE=1` et un dossier de données temporaire isolé.
+
+---
+
+## Variables d’environnement
+
+| Variable | Effet | Défaut |
+|---|---|---|
+| `SILLAGE_DATA_DIR` | Dossier de l’état local, des captures et du cache de marché | `~/.local/share/sillage` |
+| `SILLAGE_OFFLINE` | `1`, `true` ou `yes` : utilise seulement les données embarquées, aucun appel réseau | désactivé |
+| `SILLAGE_BRIDGE_TOKEN` | Jeton par défaut du pont MT5 (sinon `--token`, sinon généré au démarrage) | — |
+
+Voir [`.env.example`](.env.example). Les variables ne sont pas chargées automatiquement par Python : exporte-les dans ton shell ou utilise `./run.sh` (qui charge `.env`).
+
+---
+
+## Documentation
+
+- [`CAHIER_DES_CHARGES.md`](CAHIER_DES_CHARGES.md) — objectifs, périmètre, choix, architecture, direction artistique, sécurité, critères d’acceptation.
+- [`docs/STRATEGY.md`](docs/STRATEGY.md) — règles exactes et contrôles.
+- [`docs/RESEARCH.md`](docs/RESEARCH.md) — méthodologie du backtest, résultats, variantes, limites.
+- [`docs/EXNESS_EXECUTION.md`](docs/EXNESS_EXECUTION.md) — exécution réelle via Exness MT5.
+- [`bridge/README.md`](bridge/README.md) — référence technique du pont local.
+
+---
+
+## Direction artistique
+
+**SILLAGE — Trading Desk**, thème « Nocturne éditorial » : encre profonde (`#06090F`, `#0B1119`), ivoire (`#F5F0E6`), or (`#E5B36B`) pour l’accent, turquoise haussier (`#3DD9B0`) et corail baissier (`#F07A6A`) utilisés avec parcimonie. Titres en **Fraunces**, interface en **Manrope**, prix en **JetBrains Mono**. L’objectif : un poste de trading lisible, calme et inspirant, loin des interfaces saturées de rouge.
+
+---
+
+## Avertissement
+
+SILLAGE est un outil éducatif. Il ne fournit pas de conseil financier et ne garantit aucun résultat. Le trading à effet de levier comporte un risque élevé de perte en capital ; sur un compte de 20 $, la priorité est d’apprendre en simulation. Mineur : reste sur le compte papier et la démo Exness ; n’ouvre un compte réel qu’une fois majeur et après le KYC Exness.
+
+Code sous licence [MIT](LICENSE).

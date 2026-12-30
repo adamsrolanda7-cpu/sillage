@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Tests & outils
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & configuration locale
+.env
+.env.*
+!.env.example
+
+# Données locales SILLAGE (état, captures, cache de marché)
+state.json
+*.corrupt.*.json
+sillage/data/*.live.json
+
+# Système & éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
