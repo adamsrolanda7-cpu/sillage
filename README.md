@@ -2,6 +2,8 @@
 
 **EUR/USD · H1 · Exness Standard Cent · capital 20 $**
 
+Dépôt GitHub : **https://github.com/adamsrolanda7-cpu/sillage** (licence MIT)
+
 SILLAGE est un poste de trading local et pédagogique : tu colles ou déposes une capture TradingView, l’application lit le graphique, applique une stratégie **déterministe** (aucun machine learning), affiche un plan complet — entrée, stop loss, take profit, lot, risque en dollars —, le passe au risk gate, puis permet de le **backtester** et de l’**exécuter en simulation papier** ou, si tu le décides, via un **pont local MetaTrader 5** vers ton compte Exness.
 
 Tout reste sur ta machine : l’interface écoute uniquement sur `127.0.0.1`, l’état et les captures sont stockés localement, et aucune clé API Exness n’est nécessaire.
@@ -37,10 +39,13 @@ Prérequis : **Python 3.10+** (testé avec Python 3.14) et une connexion Interne
 ### Garuda Linux (Dragonized) + FireDragon
 
 ```bash
-cd sillage          # ou sillage-main après téléchargement d'un ZIP GitHub
+git clone https://github.com/adamsrolanda7-cpu/sillage.git
+cd sillage
 chmod +x run.sh
 ./run.sh
 ```
+
+Sans `git`, télécharge l’archive depuis https://github.com/adamsrolanda7-cpu/sillage/archive/refs/heads/main.zip, décompresse-la puis lance `bash run.sh` dans le dossier `sillage-main`.
 
 `run.sh` crée automatiquement un environnement isolé `.venv`, installe les dépendances la première fois, puis lance SILLAGE et ouvre **http://127.0.0.1:8080** dans ton navigateur par défaut (FireDragon s’il est configuré comme navigateur par défaut). Rien n’est installé dans le système : tout reste dans le dossier du projet et dans `~/.local/share/sillage`.
 
@@ -210,6 +215,9 @@ sillage/
 ## Tests
 
 ```bash
+# depuis le dépôt cloné
+git clone https://github.com/adamsrolanda7-cpu/sillage.git
+cd sillage
 pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
