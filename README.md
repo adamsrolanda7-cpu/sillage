@@ -36,6 +36,25 @@ Le choix a été fait pour un compte **Exness Standard Cent** (1 lot = 1 000 uni
 
 Prérequis : **Python 3.10+** (testé avec Python 3.14) et une connexion Internet **au tout premier lancement** pour installer les dépendances. **Tesseract est optionnel** : sans lui, la lecture de l’axe des prix est estimée (les bougies restent analysées) et un avertissement s’affiche.
 
+### Icône sur le bureau (Garuda / KDE, Linux) — installation en un clic
+
+Pour installer SILLAGE comme une application : une icône **SILLAGE** apparaît sur le bureau (et dans le menu applications), et un clic l’ouvre dans FireDragon.
+
+```bash
+git clone https://github.com/adamsrolanda7-cpu/sillage.git
+cd sillage
+chmod +x install-desktop.sh
+./install-desktop.sh
+```
+
+- L’installeur copie l’application dans `~/.local/share/sillage-app`, crée le raccourci **`~/Desktop/SILLAGE.desktop`**, les entrées de menu **SILLAGE — Trading Desk** et **SILLAGE — Arrêter**, puis prépare l’environnement `.venv` (connexion Internet au premier passage).
+- **Double-clique sur l’icône SILLAGE du bureau** : le serveur démarre en arrière-plan si besoin et la page s’ouvre dans le navigateur par défaut (FireDragon). Si KDE demande si tu fais confiance au raccourci, clique sur **Continuer** / **Autoriser**.
+- Si SILLAGE tourne déjà (par exemple lancé avec `./run.sh`), un clic sur l’icône rouvre simplement l’interface dans le navigateur.
+- Pour arrêter SILLAGE : menu applications → **SILLAGE — Arrêter**.
+- Désinstaller : `bash ~/.local/share/sillage-app/install-desktop.sh --uninstall` (le journal et les réglages dans `~/.local/share/sillage` sont conservés).
+- Depuis un ZIP : décompresse l’archive, ouvre un terminal dans `sillage-main` puis lance `bash install-desktop.sh`.
+- Options : `--no-deps` (ne pas installer les dépendances tout de suite, le premier clic s’en charge) et `--help`.
+
 ### Garuda Linux (Dragonized) + FireDragon
 
 ```bash
@@ -197,7 +216,7 @@ sillage/
 │   ├── mt5_bridge.py        # Pont HTTP local MT5 + broker simulé
 │   └── README.md            # API du pont, installation, tests
 ├── tools/make_demo_chart.py # Régénère la capture de démo
-├── tests/                   # Suite pytest (99 tests)
+├── tests/                   # Suite pytest (108 tests)
 ├── docs/
 │   ├── STRATEGY.md          # Règles exactes de la stratégie
 │   ├── RESEARCH.md          # Backtest, robustesse, variantes, limites
@@ -205,7 +224,12 @@ sillage/
 ├── CAHIER_DES_CHARGES.md    # Spécification complète et direction artistique
 ├── requirements.txt         # Dépendances d’exécution épinglées
 ├── requirements-dev.txt     # + pytest
-├── run.sh                   # Lancement : crée .venv, installe les deps, charge .env
+├── run.sh                   # Lancement : prépare .venv puis démarre SILLAGE
+├── setup-env.sh             # Crée .venv et installe les dépendances (une fois par version)
+├── install-desktop.sh       # Installe l’icône sur le bureau + le menu applications
+├── desktop/
+│   ├── sillage-launch.sh    # Lance SILLAGE en arrière-plan et ouvre le navigateur
+│   └── sillage-stop.sh      # Arrête SILLAGE (entrée de menu)
 ├── .env.example             # Variables d’environnement documentées
 └── LICENSE                  # MIT
 ```
@@ -222,7 +246,7 @@ pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
-La suite comporte **99 tests** (environ 1 min 30, Tesseract peut allonger le premier passage) : CLI et accès réseau local, stratégie, risk gate, backtest et variantes de référence, lecture de capture, API/statiques/sécurité, exécution papier et réelle simulée, pont MT5 simulé (authentification, validation, ordres, clôture). Les tests forcent `SILLAGE_OFFLINE=1` et un dossier de données temporaire isolé.
+La suite comporte **108 tests** (environ 1 min 30, Tesseract peut allonger le premier passage) : CLI et accès réseau local, stratégie, risk gate, backtest et variantes de référence, lecture de capture, API/statiques/sécurité, exécution papier et réelle simulée, pont MT5 simulé (authentification, validation, ordres, clôture) et installation du raccourci bureau (génération des `.desktop`, lanceur, arrêt, désinstallation). Les tests forcent `SILLAGE_OFFLINE=1` et un dossier de données temporaire isolé.
 
 ---
 

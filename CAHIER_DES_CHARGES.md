@@ -102,7 +102,7 @@ Les ordres manuels restent possibles : le plan et le ticket copiable donnent tou
 | Protéger le compte | Refus si lot minimum trop risqué, hors session en réel, spread excessif, pip value non Standard Cent, prix trop loin du plan, position déjà ouverte, limites journalières atteintes |
 | Rester local et sûr | Écoute `127.0.0.1`, CSP stricte, état `0600`, jeton jamais exposé par l’API |
 | Être compréhensible | Interface en français, FAQ intégrée, messages d’erreur actionnables |
-| Être vérifiable | 99 tests automatisés verts + validation du parcours frontend |
+| Être vérifiable | 108 tests automatisés verts + validation du parcours frontend |
 
 ---
 
@@ -356,10 +356,12 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 
 ## 10. Tests et validation
 
-### 10.1 Suite automatisée (99 tests)
+### 10.1 Suite automatisée (108 tests)
 
 | Fichier | Couverture |
 |---|---|
+| `tests/test_cli.py` | Port par défaut 8080, `--lan` (écoute réseau et adresses locales), refus d’écoute distante sans option |
+| `tests/test_desktop.py` | Syntaxe des scripts shell, installation/désinstallation du raccourci bureau et du menu, lanceur qui ouvre le navigateur si SILLAGE tourne déjà, arrêt sûr sans tuer un processus étranger |
 | `tests/test_strategy.py` | Taille de position, marge, pips, session (bornes, week-end, vendredi, naïve UTC), signaux BUY/SELL et filtres, 13 contrôles du risk gate et blocages isolés, construction de plan, configuration publique |
 | `tests/test_backtest.py` | Résultats de référence, courbe d’équité, ventilation année/sens/raison, cohérence chronologique, sensibilité, Monte Carlo, variantes, déterminisme |
 | `tests/test_chart_vision.py` | Lecture de la capture de démo avec/sans ancrage, décalage d’échelle, échelle estimée, rejets (vide/trop petite), parsing paire/unité de temps |
@@ -367,7 +369,7 @@ Détails : [`bridge/README.md`](bridge/README.md) et [`docs/EXNESS_EXECUTION.md`
 | `tests/test_execution.py` | Parcours papier complet (exécution, clôture, journal, reset), double exécution, résolution immédiate SL/TP, hors session, limites journalières, plans non exécutables ; mode réel : confirmation, session, prix, pip value, pont injoignable, exécution/clôture via pont simulé, casse du symbole, soldes ; validations des réglages ; parcours API papier et réel |
 | `tests/test_bridge.py` | Authentification (en-tête et Bearer), `/health`, `/account`, `/quote`, `/positions`, ordre/position/clôture, validation des volumes et stops, JSON invalide, 404, exigence du paquet MetaTrader5 |
 
-**Résultat de référence : `99 passed`** en environ 90 secondes (Tesseract inclus).
+**Résultat de référence : `108 passed`** en environ 90 secondes (Tesseract inclus).
 
 ### 10.2 Validation de l’interface
 
